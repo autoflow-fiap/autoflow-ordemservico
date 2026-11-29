@@ -1,0 +1,65 @@
+package com.autoflowos.application.usecases.ordemservico;
+
+import com.autoflowos.application.gateway.OrcamentoGateway;
+import com.autoflowos.application.gateway.OrdemServicoGateway;
+import com.autoflowos.domain.orcamento.Orcamento;
+import com.autoflowos.domain.orcamento.StatusOrcamento;
+import com.autoflowos.domain.ordemservico.OrdemServico;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class DetalharOrdemServicoUseCaseTest {
+
+    @Mock
+    private OrdemServicoGateway ordemServicoGateway;
+    @Mock
+    private OrcamentoGateway orcamentoGateway;
+
+    @Test
+    void deveRetornarOsEOrcamentoDisponivel() {
+        OrdemServico ordemServico = new OrdemServico();
+        Orcamento orcamento = new Orcamento();
+        when(ordemServicoGateway.findByNumeroOs("OS-123")).thenReturn(Optional.of(ordemServico));
+        when(orcamentoGateway.findByNumeroOsAndStatus("OS-123", StatusOrcamento.DISPONIVEL))
+                .thenReturn(Optional.of(orcamento));
+
+        var resultado = new DetalharOrdemServicoUseCaseImpl(ordemServicoGateway, orcamentoGateway).execute("OS-123");
+
+        assertSame(ordemServico, resultado.ordemServico());
+        assertSame(orcamento, resultado.orcamentoAtual());
+    }
+
+    @Test
+    void deveUsarUltimoOrcamentoQuandoNaoHouverDisponivel() {
+        OrdemServico ordemServico = new OrdemServico();
+        Orcamento orcamento = new Orcamento();
+        when(ordemServicoGateway.findByNumeroOs("OS-123")).thenReturn(Optional.of(ordemServico));
+        when(orcamentoGateway.findByNumeroOsAndStatus("OS-123", StatusOrcamento.DISPONIVEL))
+                .thenReturn(Optional.empty());
+        when(orcamentoGateway.findTopByNumeroOsOrderByVersaoDesc("OS-123"))
+                .thenReturn(Optional.of(orcamento));
+
+        var resultado = new DetalharOrdemServicoUseCaseImpl(ordemServicoGateway, orcamentoGateway).execute("OS-123");
+
+        assertSame(orcamento, resultado.orcamentoAtual());
+        verify(orcamentoGateway).findTopByNumeroOsOrderByVersaoDesc("OS-123");
+    }
+
+    @Test
+    void deveFalharQuandoOsNaoExistir() {
+        when(ordemServicoGateway.findByNumeroOs("OS-404")).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> new DetalharOrdemServicoUseCaseImpl(ordemServicoGateway, orcamentoGateway)
+                .execute("OS-404"));
+    }
+}
