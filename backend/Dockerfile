@@ -35,4 +35,4 @@ USER autoflowuser
 EXPOSE 8083
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["-jar", "/autoflowos/app.jar"]
+CMD ["-jar", "/autoflow-os/app.jar"]
