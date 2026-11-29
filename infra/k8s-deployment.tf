@@ -1,11 +1,10 @@
 resource "kubectl_manifest" "ordemservico_deployment" {
   yaml_body = templatefile("${path.module}/../k8s/ordemservico-deployment.yaml", {
-    dockerhub_username    = var.dockerhub_username
-    image_tag             = var.ordemservico_image_tag
+    dockerhub_username      = var.dockerhub_username
+    image_tag               = var.ordemservico_image_tag
     application_config_hash = sha256(jsonencode(local.application_config))
-    newrelic_apm_required = var.enable_newrelic_apm
+    newrelic_apm_required   = var.enable_newrelic_apm
   })
-  # As réplicas passam a ser controladas pelo HPA após a criação do Deployment.
   ignore_fields = ["spec.replicas"]
   depends_on    = [kubectl_manifest.ordemservico_config]
 }
