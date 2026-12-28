@@ -12,13 +12,13 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/gateway-origin: "${gateway_origin_hash}"
+        checksum/config: "${application_config_hash}"
       labels:
         app: autoflow-ordemservico
     spec:
       containers:
         - name: autoflow-ordemservico-container
-          image: ${dockerhub_username}/autoflow-os:${image_tag}
+          image: ${dockerhub_username}/autoflow-ordemservico:${image_tag}
           imagePullPolicy: Always
           resources:
             requests:
@@ -58,7 +58,7 @@ spec:
             - name: NEW_RELIC_LABELS
               valueFrom:
                 configMapKeyRef:
-                  name: autoflow-config
+                  name: autoflow-ordemservico-config
                   key: NEW_RELIC_LABELS
                   optional: true
           startupProbe:
